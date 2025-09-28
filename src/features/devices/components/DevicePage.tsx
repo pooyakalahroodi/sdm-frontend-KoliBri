@@ -1,22 +1,51 @@
 // src/features/devices/components/DevicesPage.tsx
-import DeviceForm from './DeviceForm'
-import DevicesTable from './DeviceTable'
-import { useDevicesQuery } from '../hooks'
+import React from 'react';
+import DeviceForm from './DeviceForm';
+import DevicesTable from './DeviceTable';
+import { useDevicesQuery } from '../hooks';
 
 export default function DevicesPage() {
-  const { isLoading, isFetching } = useDevicesQuery()
+  const { isLoading, isFetching } = useDevicesQuery();
+  const loading = isLoading || isFetching;
 
   return (
-    <section className="card">
-      <header className="toolbar">
-        <h2>Devices</h2>
-        <div style={{display:'flex', alignItems:'center', gap:12}}>
-          {(isLoading || isFetching) && <div className="loader" aria-label="loading" />}
-          <span className="kbd">API: /api/devices</span>
+    <>
+      <span className="card-title indigo-text text-darken-3">Devices</span>
+
+      {/* Header */}
+      <div className="row" style={{ marginBottom: 0 }}>
+        <div className="col s12 m6" />
+        <div className="col s12 m6 right-align">
+          {loading && (
+            <div
+              className="preloader-wrapper small active"
+              aria-label="loading"
+              role="status"
+              style={{ verticalAlign: 'middle' }}
+            >
+              <div className="spinner-layer spinner-blue-only">
+                <div className="circle-clipper left"><div className="circle" /></div>
+                <div className="gap-patch"><div className="circle" /></div>
+                <div className="circle-clipper right"><div className="circle" /></div>
+              </div>
+            </div>
+          )}
         </div>
       </div>
 
-      <DevicesTable />
-    </section>
-  )
+      <div className="divider" />
+
+      {/* Add Device */}
+      <div className="section" style={{ paddingTop: 16 }}>
+        <DeviceForm />
+      </div>
+
+      <div className="divider" />
+
+      {/* Table */}
+      <div className="section" style={{ paddingTop: 16 }}>
+        <DevicesTable />
+      </div>
+    </>
+  );
 }

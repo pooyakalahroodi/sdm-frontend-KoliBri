@@ -1,11 +1,14 @@
 // src/features/devices/components/DeviceForm.tsx
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { DeviceStatusEnum, DeviceStatusLabel } from '../../../models/enums';
 import type { CreateDevice } from '../../../models/device';
 import type { DeviceStatus } from '../../../models/enums';
 import { createDevice } from '../../../api/devices'
 
+
+// If you don't have @types/materialize-css installed:
+declare const M: any;
 
 export default function DeviceForm() {
   const queryClient = useQueryClient();
@@ -15,6 +18,26 @@ export default function DeviceForm() {
   });
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  // ✅ Materialize select ref + init
+  const statusRef = useRef<HTMLSelectElement | null>(null);
+ useEffect(() => {
+    const el = statusRef.current;
+    if (!el || typeof M === 'undefined') return;
+    // destroy previous instance (helps with StrictMode)
+    M.FormSelect.getInstance(el)?.destroy();
+    M.FormSelect.init(el);
+    M.updateTextFields?.();
+    return () => M.FormSelect.getInstance(el)?.destroy();
+  }, []);
+
+  // If value changes programmatically (e.g., after reset), re-init to keep mirrored UI in sync
+  useEffect(() => {
+    const el = statusRef.current;
+    if (!el || typeof M === 'undefined') return;
+    M.FormSelect.getInstance(el)?.destroy();
+    M.FormSelect.init(el);
+  }, [form.status]);
 
   function handleChange(e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) {
     const { name, value } = e.target;
@@ -74,19 +97,23 @@ export default function DeviceForm() {
       </label>
       <label style={{ fontSize: 14, width: '100%' }}>
         Status
-        <select
-          name="status"
-          value={form.status}
-          onChange={handleChange}
-          required
-          style={{ width: '100%', fontSize: 14, padding: 8, marginTop: 4, boxSizing: 'border-box' }}
-        >
-          {Object.values(DeviceStatusEnum).map(status => (
-            <option key={status} value={status}>
-              {DeviceStatusLabel[status]}
-            </option>
-          ))}
-        </select>
+        <div className="input-field col s12 m6">
+          {/* ✅ Proper Materialize select + label */}
+          <select
+            id="status"
+            name="status"
+            value={form.status}
+            onChange={handleChange}
+            ref={statusRef}
+            required
+          >
+            {Object.values(DeviceStatusEnum).map((status) => (
+              <option key={status} value={status}>
+                {DeviceStatusLabel[status]}
+              </option>
+            ))}
+          </select>
+        </div>
       </label>
       <label style={{ fontSize: 14, width: '100%' }}>
         Serial Number
@@ -134,13 +161,11 @@ export default function DeviceForm() {
       </label>
       <button
         type="submit"
-        className="btn"
+        className="btn waves-effect waves-light"
         style={{
           fontSize: 14,
-          padding: 10,
-          marginTop: 8,
           gridColumn: '1 / span 2',
-          width: '100%',
+          width: '30%',
         }}
       >
         {saving ? 'Saving...' : 'Add Device'}
